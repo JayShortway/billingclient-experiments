@@ -215,25 +215,27 @@ fun ConnectionStatusCard(
 
 @Composable
 fun StatusRow(label: String, isConnected: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Column {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(end = 8.dp)
         )
-        Box(
-            modifier = Modifier
-                .size(12.dp)
-                .background(
-                    color = if (isConnected) MaterialTheme.colorScheme.tertiary
-                    else MaterialTheme.colorScheme.error,
-                    shape = MaterialTheme.shapes.small
-                )
-        )
-        Text(
-            text = if (isConnected) " Connected" else " Disconnected",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .background(
+                        color = if (isConnected) MaterialTheme.colorScheme.tertiary
+                        else MaterialTheme.colorScheme.error,
+                        shape = MaterialTheme.shapes.small
+                    )
+            )
+            Text(
+                text = if (isConnected) " Connected" else " Disconnected",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
     }
 }
 

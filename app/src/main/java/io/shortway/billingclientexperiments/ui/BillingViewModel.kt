@@ -255,6 +255,34 @@ class BillingViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
+     * Consume a purchase and refresh both lists.
+     */
+    fun consumePurchase(purchase: Purchase) {
+        viewModelScope.launch {
+            try {
+                _statusMessage.value = "Consuming purchase..."
+                
+                val result = billingManager.consumePurchase(purchase)
+                
+                if (result.responseCode == com.android.billingclient.api.BillingClient.BillingResponseCode.OK) {
+                    _statusMessage.value = "Purchase consumed successfully"
+                    Log.d(TAG, "Purchase consumed: ${purchase.products.joinToString()}")
+                    
+                    // Refresh both current purchases and purchase history
+                    refreshCurrentPurchases()
+                    refreshPurchaseHistory()
+                } else {
+                    _statusMessage.value = "Failed to consume: ${result.debugMessage}"
+                    Log.e(TAG, "Failed to consume purchase: ${result.debugMessage}")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error consuming purchase", e)
+                _statusMessage.value = "Error consuming: ${e.message}"
+            }
+        }
+    }
+
+    /**
      * Disconnect from billing services when ViewModel is cleared.
      */
     override fun onCleared() {

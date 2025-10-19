@@ -133,7 +133,8 @@ fun BillingScreen(
                     purchases = currentPurchases,
                     isLoading = isLoadingPurchases,
                     error = purchasesError,
-                    onRefresh = { viewModel.refreshCurrentPurchases() }
+                    onRefresh = { viewModel.refreshCurrentPurchases() },
+                    onConsume = { purchase -> viewModel.consumePurchase(purchase) }
                 )
                 1 -> PurchaseHistoryTab(
                     history = purchaseHistory,
@@ -241,7 +242,8 @@ fun ActivePurchasesTab(
     purchases: List<Purchase>,
     isLoading: Boolean,
     error: String?,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onConsume: (Purchase) -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxSize()
@@ -274,7 +276,10 @@ fun ActivePurchasesTab(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(purchases) { purchase ->
-                        PurchaseCard(purchase)
+                        PurchaseCard(
+                            purchase = purchase,
+                            onConsume = onConsume
+                        )
                     }
                 }
             }
@@ -329,7 +334,10 @@ fun PurchaseHistoryTab(
 }
 
 @Composable
-fun PurchaseCard(purchase: Purchase) {
+fun PurchaseCard(
+    purchase: Purchase,
+    onConsume: (Purchase) -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -337,11 +345,29 @@ fun PurchaseCard(purchase: Purchase) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            Text(
-                text = purchase.products.joinToString(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = purchase.products.joinToString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                
+                // Show Consume button only for non-auto-renewing purchases (in-app products)
+                if (!purchase.isAutoRenewing && purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                    Button(
+                        onClick = { onConsume(purchase) },
+                        modifier = Modifier.padding(start = 8.dp)
+                    ) {
+                        Text("Consume")
+                    }
+                }
+            }
+            
             Spacer(modifier = Modifier.height(8.dp))
             
             InfoRow("Order ID:", purchase.orderId ?: "null")

@@ -222,6 +222,39 @@ class BillingViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
+     * Purchase a product by ID.
+     */
+    fun purchaseProduct(activity: android.app.Activity, productId: String) {
+        viewModelScope.launch {
+            try {
+                _statusMessage.value = "Querying product details for $productId..."
+                
+                // Query product details first
+                val productDetails = billingManager.queryProductDetails(listOf(productId))
+                
+                if (productDetails.isEmpty()) {
+                    _statusMessage.value = "Product '$productId' not found"
+                    Log.e(TAG, "Product details not found for: $productId")
+                    return@launch
+                }
+                
+                // Launch billing flow
+                val result = billingManager.launchBillingFlow(activity, productDetails[0])
+                
+                if (result.responseCode == com.android.billingclient.api.BillingClient.BillingResponseCode.OK) {
+                    _statusMessage.value = "Purchase flow launched for $productId"
+                } else {
+                    _statusMessage.value = "Failed to launch purchase: ${result.debugMessage}"
+                    Log.e(TAG, "Failed to launch billing flow: ${result.debugMessage}")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error purchasing product", e)
+                _statusMessage.value = "Error: ${e.message}"
+            }
+        }
+    }
+
+    /**
      * Disconnect from billing services when ViewModel is cleared.
      */
     override fun onCleared() {

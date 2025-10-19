@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
 fun BillingScreen(
     viewModel: BillingViewModel = viewModel()
 ) {
+    val activity = LocalContext.current as? ComponentActivity
     val billingLibraryConnected by viewModel.billingLibraryConnected.collectAsStateWithLifecycle()
     val purchaseHistoryConnected by viewModel.purchaseHistoryConnected.collectAsStateWithLifecycle()
     val currentPurchases by viewModel.currentPurchases.collectAsStateWithLifecycle()
@@ -72,7 +74,10 @@ fun BillingScreen(
             ConnectionStatusCard(
                 billingLibraryConnected = billingLibraryConnected,
                 purchaseHistoryConnected = purchaseHistoryConnected,
-                onReconnect = { viewModel.connectToBillingServices() }
+                onReconnect = { viewModel.connectToBillingServices() },
+                onPurchase = { 
+                    activity?.let { viewModel.purchaseProduct(it, "consumable") }
+                }
             )
 
             // Status Message
@@ -145,7 +150,8 @@ fun BillingScreen(
 fun ConnectionStatusCard(
     billingLibraryConnected: Boolean,
     purchaseHistoryConnected: Boolean,
-    onReconnect: () -> Unit
+    onReconnect: () -> Unit,
+    onPurchase: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -165,28 +171,41 @@ fun ConnectionStatusCard(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    StatusRow(
-                        label = "Play Billing Library 8.0.0:",
-                        isConnected = billingLibraryConnected
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    StatusRow(
-                        label = "Purchase History (AIDL):",
-                        isConnected = purchaseHistoryConnected
-                    )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        StatusRow(
+                            label = "Play Billing Library 8.0.0:",
+                            isConnected = billingLibraryConnected
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        StatusRow(
+                            label = "Purchase History (AIDL):",
+                            isConnected = purchaseHistoryConnected
+                        )
+                    }
+                    
+                    Button(
+                        onClick = onReconnect,
+                        modifier = Modifier.padding(start = 8.dp)
+                    ) {
+                        Text("Reconnect")
+                    }
                 }
                 
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                // Purchase button
                 Button(
-                    onClick = onReconnect,
-                    modifier = Modifier.padding(start = 8.dp)
+                    onClick = onPurchase,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = billingLibraryConnected
                 ) {
-                    Text("Reconnect")
+                    Text("Buy Consumable Product")
                 }
             }
         }

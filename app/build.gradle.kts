@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.shortway.billingclientexperiments"
+        applicationId = "com.revenuecat.purchases_sample"
         minSdk = 21
         targetSdk = 36
         versionCode = 1
